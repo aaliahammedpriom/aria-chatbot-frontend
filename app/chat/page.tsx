@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Bot, Loader2, RefreshCw } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { AlertCircle, Bot, Loader2, RefreshCw, User } from "lucide-react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { chatService } from "@/lib/api/chatService";
 import { extractApiErrorMessage } from "@/lib/axios.config";
@@ -13,6 +13,16 @@ function ChatContent() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
+
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
 
   const fetchHistory = useCallback(async () => {
     setLoadingHistory(true);
@@ -104,9 +114,51 @@ function ChatContent() {
               </button>
             </div>
           ) : (
-            <p className="text-xs text-slate-500">
-              Loaded {messages.length} messages.
-            </p>
+            <>
+              {messages.map((msg) => {
+                const isUser = msg.role === "user";
+                return (
+                  <div
+                    key={msg.id}
+                    className={`flex items-end gap-2.5 ${
+                      isUser ? "justify-end" : "justify-start"
+                    }`}
+                  >
+                    {!isUser && (
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700">
+                        <Bot className="h-4 w-4" />
+                      </span>
+                    )}
+                    <div
+                      className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-xs sm:max-w-[70%] ${
+                        isUser
+                          ? "rounded-br-sm bg-indigo-600 text-white"
+                          : "rounded-bl-sm border border-slate-200 bg-white text-slate-800"
+                      }`}
+                    >
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                      <time
+                        dateTime={msg.timestamp}
+                        className={`mt-1 block text-[11px] ${
+                          isUser ? "text-indigo-200" : "text-slate-400"
+                        }`}
+                      >
+                        {new Date(msg.timestamp).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </time>
+                    </div>
+                    {isUser && (
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-700">
+                        <User className="h-4 w-4" />
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+              <div ref={messagesEndRef} />
+            </>
           )}
         </div>
       </div>
