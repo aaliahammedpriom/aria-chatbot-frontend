@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, Bot, Loader2, LogIn } from "lucide-react";
+import { AlertCircle, Loader2, LogIn, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { extractApiErrorMessage } from "@/lib/axios.config";
 
@@ -43,26 +43,26 @@ function LoginForm() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col justify-center px-4 py-12">
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-md flex-col justify-center px-4 py-12">
+      <div className="rounded-3xl border border-white/10 bg-[#2f2f2f]/60 p-8 shadow-xl">
         <div className="flex flex-col items-center text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm">
-            <Bot className="h-6 w-6" />
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+            <Sparkles className="h-6 w-6" />
           </span>
-          <h1 className="mt-4 text-2xl font-bold text-slate-900">
-            Sign in to Aria AI
+          <h1 className="mt-4 text-2xl font-semibold text-white">
+            Welcome back
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Use your candidate credentials to access the dashboard and chat.
+          <p className="mt-1.5 text-sm text-zinc-400">
+            Sign in with your candidate credentials to continue.
           </p>
         </div>
 
         {isExpired && !error && (
           <div
             role="alert"
-            className="mt-6 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-800"
+            className="mt-6 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-300"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <span>Your session expired (401). Please log in again to continue.</span>
           </div>
         )}
@@ -70,9 +70,9 @@ function LoginForm() {
         {error && (
           <div
             role="alert"
-            className="mt-6 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+            className="mt-6 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-sm text-red-300"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
             <span>{error}</span>
           </div>
         )}
@@ -81,7 +81,7 @@ function LoginForm() {
           <div>
             <label
               htmlFor="username"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-zinc-300"
             >
               Username
             </label>
@@ -94,14 +94,14 @@ function LoginForm() {
               onChange={(e) => setUsername(e.target.value)}
               placeholder="candidate-yourname"
               required
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#212121] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-zinc-300"
             >
               Password
             </label>
@@ -114,14 +114,14 @@ function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#212121] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? (
               <>
@@ -131,7 +131,7 @@ function LoginForm() {
             ) : (
               <>
                 <LogIn className="h-4 w-4" />
-                Sign in
+                Continue
               </>
             )}
           </button>
@@ -146,7 +146,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+          <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
         </div>
       }
     >
