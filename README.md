@@ -2,7 +2,7 @@
 
 Frontend Developer Technical Assessment for **Arizona Simple Solution LLC**.
 
-- **Live Demo**: https://magnificent-biscuit-2d0fb6.netlify.app/
+- **Live Demo**: https://hi-aria.netlify.app/
 - **GitHub Repo**: https://github.com/aaliahammedpriom/aria-chatbot-frontend
 
 ## Tech Stack
