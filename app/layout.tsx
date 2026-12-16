@@ -12,9 +12,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+import { AuthProvider } from "@/context/AuthContext";
+import { Navbar } from "@/components/Navbar";
+
 export const metadata: Metadata = {
-  title: "Chatbot Frontend",
-  description: "Arizona Simple Solution Technical Assessment",
+  title: "Aria AI — Chatbot & Dashboard",
+  description:
+    "Interactive AI assistant with public overview, authenticated dashboard, and real-time chat.",
 };
 
 export default function RootLayout({
@@ -24,7 +28,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
+        <AuthProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+        </AuthProvider>
+      </body>
     </html>
   );
 }
