@@ -5,7 +5,9 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowUp,
+  Check,
   ChevronDown,
+  Copy,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -22,6 +24,13 @@ import { ChatMessage } from "@/lib/types/api";
 
 const CHAT_CACHE_KEY = "az_chatbot_messages_cache";
 
+const SUGGESTION_CHIPS = [
+  "What can you help me with?",
+  "Summarize my recent activity",
+  "Give me 3 productivity tips",
+  "Explain how APIs work simply",
+];
+
 function ChatContent() {
   const { logout } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -32,6 +41,7 @@ function ChatContent() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [failedMessage, setFailedMessage] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -136,6 +146,14 @@ function ChatContent() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     sendMessageText(input);
+  };
+
+  const handleCopy = async (id: string, text: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1500);
+    }
   };
 
   return (
@@ -261,10 +279,22 @@ function ChatContent() {
                 </button>
               </div>
             ) : messages.length === 0 ? (
-              <div className="flex flex-1 items-center justify-center">
+              <div className="flex flex-1 flex-col items-center justify-center gap-6">
                 <h1 className="text-2xl font-semibold text-white sm:text-3xl">
                   What can I help with?
                 </h1>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {SUGGESTION_CHIPS.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => sendMessageText(chip)}
+                      className="rounded-full border border-white/10 bg-[#2f2f2f]/60 px-4 py-2 text-xs text-zinc-300 transition-colors hover:bg-[#2f2f2f] hover:text-white"
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : (
               <div className="space-y-6 pb-4">
@@ -285,17 +315,28 @@ function ChatContent() {
                       <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#212121] text-emerald-400">
                         <Sparkles className="h-4 w-4" />
                       </span>
-                      <div className="min-w-0 flex-1 space-y-1 text-[15px] leading-relaxed text-zinc-100">
+                      <div className="min-w-0 flex-1 space-y-1.5 text-[15px] leading-relaxed text-zinc-100">
                         <p className="whitespace-pre-wrap">{msg.content}</p>
-                        <time
-                          dateTime={msg.timestamp}
-                          className="block text-[11px] text-zinc-500"
-                        >
-                          {new Date(msg.timestamp).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </time>
+                        <div className="flex items-center gap-3 text-[11px] text-zinc-500">
+                          <time dateTime={msg.timestamp}>
+                            {new Date(msg.timestamp).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </time>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(msg.id, msg.content)}
+                            aria-label="Copy message"
+                            className="inline-flex items-center gap-1 text-zinc-500 transition-colors hover:text-zinc-300"
+                          >
+                            {copiedId === msg.id ? (
+                              <Check className="h-3.5 w-3.5 text-emerald-400" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
