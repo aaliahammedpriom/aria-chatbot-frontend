@@ -2,6 +2,9 @@
 
 Frontend Developer Technical Assessment for **Arizona Simple Solution LLC**.
 
+- **Live Demo**: https://magnificent-biscuit-2d0fb6.netlify.app/
+- **GitHub Repo**: https://github.com/aaliahammedpriom/aria-chatbot-frontend
+
 ## Tech Stack
 - **Framework**: Next.js (App Router) + React + TypeScript (`strict: true`)
 - **Styling**: Tailwind CSS
