@@ -2,11 +2,35 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Clock,
+  Lock,
+  Megaphone,
+  RefreshCw,
+  Smartphone,
+  Zap,
+} from "lucide-react";
 import { chatService } from "@/lib/api/chatService";
 import { extractApiErrorMessage } from "@/lib/axios.config";
 import { PublicHomeResponse } from "@/lib/types/api";
 import { useAuth } from "@/context/AuthContext";
+
+function FeatureIcon({ name }: { name: string }) {
+  switch (name) {
+    case "bolt":
+      return <Zap className="h-5 w-5 text-indigo-600" />;
+    case "clock":
+      return <Clock className="h-5 w-5 text-indigo-600" />;
+    case "lock":
+      return <Lock className="h-5 w-5 text-indigo-600" />;
+    case "devices":
+      return <Smartphone className="h-5 w-5 text-indigo-600" />;
+    default:
+      return <Zap className="h-5 w-5 text-indigo-600" />;
+  }
+}
 
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
@@ -127,6 +151,57 @@ export default function HomePage() {
               </p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Features */}
+      <section aria-label="Features" className="mt-14">
+        <h2 className="text-xl font-bold text-slate-900">Key Features</h2>
+        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {data.features.map((feature) => (
+            <div
+              key={feature.id}
+              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-shadow hover:shadow-md"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50">
+                <FeatureIcon name={feature.icon} />
+              </div>
+              <h3 className="mt-4 text-base font-semibold text-slate-900">
+                {feature.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                {feature.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Announcements */}
+      <section aria-label="Announcements" className="mt-14">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+          <div className="flex items-center gap-2.5">
+            <Megaphone className="h-5 w-5 text-indigo-600" />
+            <h2 className="text-xl font-bold text-slate-900">Announcements</h2>
+          </div>
+          <ul className="mt-5 divide-y divide-slate-100">
+            {data.announcements.map((item) => (
+              <li
+                key={item.id}
+                className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-center"
+              >
+                <span className="text-sm font-medium text-slate-800">
+                  {item.title}
+                </span>
+                <time
+                  dateTime={item.date}
+                  className="text-xs font-medium text-slate-500"
+                >
+                  {item.date}
+                </time>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>
