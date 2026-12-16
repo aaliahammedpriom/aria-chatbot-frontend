@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { AlertCircle, RefreshCw, User } from "lucide-react";
+import Link from "next/link";
+import {
+  Activity,
+  AlertCircle,
+  MessageSquare,
+  RefreshCw,
+  User,
+} from "lucide-react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { chatService } from "@/lib/api/chatService";
 import { extractApiErrorMessage } from "@/lib/axios.config";
@@ -91,6 +98,14 @@ function DashboardContent() {
             </p>
           </div>
         </div>
+
+        <Link
+          href="/chat"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+        >
+          <MessageSquare className="h-4 w-4" />
+          Open Chat
+        </Link>
       </div>
 
       {/* Stats */}
@@ -107,6 +122,41 @@ function DashboardContent() {
               </p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Recent Activity */}
+      <section aria-label="Recent activity" className="mt-8">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="flex items-center gap-2">
+            <Activity className="h-5 w-5 text-indigo-600" />
+            <h2 className="text-lg font-bold text-slate-900">
+              Recent Activity
+            </h2>
+          </div>
+          <ul className="mt-4 divide-y divide-slate-100">
+            {data.recentActivity.map((item) => (
+              <li
+                key={item.id}
+                className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-center"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold uppercase text-slate-600">
+                    {item.type}
+                  </span>
+                  <span className="text-sm text-slate-800">
+                    {item.description}
+                  </span>
+                </div>
+                <time
+                  dateTime={item.timestamp}
+                  className="text-xs text-slate-500"
+                >
+                  {new Date(item.timestamp).toLocaleString()}
+                </time>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>
