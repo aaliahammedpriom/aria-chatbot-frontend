@@ -13,6 +13,7 @@ function ChatContent() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -22,7 +23,7 @@ function ChatContent() {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages, scrollToBottom]);
+  }, [messages, sending, scrollToBottom]);
 
   const fetchHistory = useCallback(async () => {
     setLoadingHistory(true);
@@ -157,6 +158,25 @@ function ChatContent() {
                   </div>
                 );
               })}
+
+              {sending && (
+                <div className="flex items-end gap-2.5 justify-start">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700">
+                    <Bot className="h-4 w-4" />
+                  </span>
+                  <div className="rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-4 py-3 shadow-xs">
+                    <div
+                      className="flex items-center gap-1.5"
+                      aria-label="Aria is typing"
+                    >
+                      <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.3s]" />
+                      <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.15s]" />
+                      <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400" />
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div ref={messagesEndRef} />
             </>
           )}
