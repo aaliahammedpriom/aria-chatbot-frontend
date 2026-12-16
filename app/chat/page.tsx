@@ -15,6 +15,8 @@ function ChatContent() {
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [failedMessage, setFailedMessage] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -58,24 +60,30 @@ function ChatContent() {
   }, [fetchHistory]);
 
   const sendMessageText = useCallback(
-    async (text: string) => {
+    async (text: string, isRetry = false) => {
       const trimmed = text.trim();
       if (!trimmed || sending) return;
 
-      const userMsg: ChatMessage = {
-        id: `user-${Date.now()}`,
-        role: "user",
-        content: trimmed,
-        timestamp: new Date().toISOString(),
-      };
-      setMessages((prev) => {
-        const updated = [...prev, userMsg];
-        if (typeof window !== "undefined") {
-          window.localStorage.setItem(CHAT_CACHE_KEY, JSON.stringify(updated));
-        }
-        return updated;
-      });
-      setInput("");
+      setSendError(null);
+      setFailedMessage(null);
+
+      if (!isRetry) {
+        const userMsg: ChatMessage = {
+          id: `user-${Date.now()}`,
+          role: "user",
+          content: trimmed,
+          timestamp: new Date().toISOString(),
+        };
+        setMessages((prev) => {
+          const updated = [...prev, userMsg];
+          if (typeof window !== "undefined") {
+            window.localStorage.setItem(CHAT_CACHE_KEY, JSON.stringify(updated));
+          }
+          return updated;
+        });
+        setInput("");
+      }
+
       setSending(true);
 
       try {
@@ -93,6 +101,9 @@ function ChatContent() {
           }
           return updated;
         });
+      } catch (err) {
+        setSendError(extractApiErrorMessage(err));
+        setFailedMessage(trimmed);
       } finally {
         setSending(false);
         inputRef.current?.focus();
@@ -225,6 +236,28 @@ function ChatContent() {
                       <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400" />
                     </div>
                   </div>
+                </div>
+              )}
+
+              {sendError && (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+                    <span>{sendError}</span>
+                  </div>
+                  {failedMessage && (
+                    <button
+                      type="button"
+                      onClick={() => sendMessageText(failedMessage, true)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Retry
+                    </button>
+                  )}
                 </div>
               )}
 
