@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { AlertCircle, ArrowRight, RefreshCw } from "lucide-react";
 import { chatService } from "@/lib/api/chatService";
 import { extractApiErrorMessage } from "@/lib/axios.config";
 import { PublicHomeResponse } from "@/lib/types/api";
+import { useAuth } from "@/context/AuthContext";
 
 export default function HomePage() {
+  const { isAuthenticated } = useAuth();
   const [data, setData] = useState<PublicHomeResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -70,8 +73,62 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-      <h1 className="text-3xl font-bold text-slate-900">{data.title}</h1>
-      <p className="mt-2 text-slate-600">{data.tagline}</p>
+      {/* Hero */}
+      <section className="text-center">
+        <span className="inline-flex items-center rounded-full bg-indigo-50 px-3.5 py-1 text-xs font-semibold text-indigo-700">
+          Arizona Simple Solution Assessment
+        </span>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+          {data.title}
+        </h1>
+        <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">
+          {data.tagline}
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+          {isAuthenticated ? (
+            <>
+              <Link
+                href="/chat"
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+              >
+                Open Chat
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                Go to Dashboard
+              </Link>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+            >
+              Log in to Start Chatting
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
+        </div>
+      </section>
+
+      {/* Stats */}
+      <section aria-label="Platform statistics" className="mt-14">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {data.stats.map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs"
+            >
+              <p className="text-3xl font-bold text-indigo-600">{stat.value}</p>
+              <p className="mt-1 text-sm font-medium text-slate-600">
+                {stat.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
