@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aria AI — Chatbot App with API Integration
 
-## Getting Started
+Frontend Developer Technical Assessment for **Arizona Simple Solution LLC**.
 
-First, run the development server:
+## Tech Stack
+- **Framework**: Next.js (App Router) + React + TypeScript (`strict: true`)
+- **Styling**: Tailwind CSS
+- **HTTP Client**: Axios (`axiosPublic` + `axiosPrivate` with Bearer token & 401 redirect interceptors)
+- **Icons**: Lucide React
+- **Testing**: Jest + React Testing Library
 
+## Features Implemented
+- **Public Home (`/`)**: Fetches `/api/public/home` without authentication, renders features, stats, and announcements with loading skeleton, error state, Retry button, and Log in CTA.
+- **Login (`/login`)**: Authenticates against `/api/auth/login`, stores Bearer token, and displays expired-session notices on 401 redirects.
+- **Protected Dashboard (`/dashboard`)**: Guarded by `ProtectedRoute`; displays user profile, stats, and recent activity from `/api/dashboard` with loading and error/retry states.
+- **Protected Chat (`/chat`)**: Loads chat history from `/api/messages` (with `localStorage` fallback), sends messages to `/api/chat`, shows typing indicator, auto-scrolls, disables send while loading/empty, and provides a Retry button on 500 errors.
+- **401 Handling**: Axios response interceptor clears the token and redirects to `/login?expired=1` on any 401 response.
+
+## Setup & Running Locally
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
+- `npm run dev` — Start development server
+- `npm run build` — Production build
+- `npm test` — Run unit tests
+- `npm run lint` — Run ESLint
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Trade-offs & Notes
+- Used standard `/api/chat` with typing indicator and Retry support instead of `/api/chat/stream` SSE to keep error/retry handling deterministic.
+- Token is stored in `localStorage` for client-side Axios interceptor access.
