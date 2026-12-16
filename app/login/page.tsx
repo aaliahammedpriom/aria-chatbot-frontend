@@ -2,7 +2,8 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, Loader2, LogIn, Sparkles } from "lucide-react";
+import { AlertCircle, Loader2, LogIn } from "lucide-react";
+import { AriaLogo } from "@/components/AriaLogo";
 import { useAuth } from "@/context/AuthContext";
 import { extractApiErrorMessage } from "@/lib/axios.config";
 
@@ -46,8 +47,8 @@ function LoginForm() {
     <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-md flex-col justify-center px-4 py-12">
       <div className="rounded-3xl border border-white/10 bg-[#2f2f2f]/60 p-8 shadow-xl">
         <div className="flex flex-col items-center text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
-            <Sparkles className="h-6 w-6" />
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-white ring-1 ring-emerald-500/30">
+            <AriaLogo className="h-6 w-6" />
           </span>
           <h1 className="mt-4 text-2xl font-semibold text-white">
             Welcome back

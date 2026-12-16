@@ -81,3 +81,4 @@ export interface SendChatRequest {
 export interface SendChatResponse {
   reply: string;
 }
+

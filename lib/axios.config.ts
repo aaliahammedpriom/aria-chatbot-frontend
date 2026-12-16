@@ -92,3 +92,4 @@ export function extractApiErrorMessage(err: unknown): string {
   }
   return "An unexpected error occurred. Please try again.";
 }
+

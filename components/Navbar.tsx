@@ -9,9 +9,9 @@ import {
   LogOut,
   Menu,
   MessageSquare,
-  Sparkles,
   X,
 } from "lucide-react";
+import { AriaLogo } from "@/components/AriaLogo";
 import { useAuth } from "@/context/AuthContext";
 
 export function Navbar() {
@@ -46,8 +46,8 @@ export function Navbar() {
           href="/"
           className="flex items-center gap-2.5 text-base font-semibold tracking-tight text-zinc-100"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
-            <Sparkles className="h-4 w-4" />
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-white ring-1 ring-emerald-500/30">
+            <AriaLogo className="h-4 w-4" />
           </span>
           <span>Aria</span>
         </Link>

@@ -6,16 +6,15 @@ import {
   AlertCircle,
   ArrowUp,
   Check,
-  ChevronDown,
   Copy,
   LayoutDashboard,
   Loader2,
   LogOut,
+  MessageSquare,
   RefreshCw,
-  Sparkles,
-  SquarePen,
   User,
 } from "lucide-react";
+import { AriaLogo } from "@/components/AriaLogo";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
 import { chatService } from "@/lib/api/chatService";
@@ -23,13 +22,6 @@ import { extractApiErrorMessage } from "@/lib/axios.config";
 import { ChatMessage } from "@/lib/types/api";
 
 const CHAT_CACHE_KEY = "az_chatbot_messages_cache";
-
-const SUGGESTION_CHIPS = [
-  "What can you help me with?",
-  "Summarize my recent activity",
-  "Give me 3 productivity tips",
-  "Explain how APIs work simply",
-];
 
 function ChatContent() {
   const { logout } = useAuth();
@@ -83,13 +75,6 @@ function ChatContent() {
   useEffect(() => {
     fetchHistory();
   }, [fetchHistory]);
-
-  const handleNewChat = () => {
-    setMessages([]);
-    setSendError(null);
-    setFailedMessage(null);
-    inputRef.current?.focus();
-  };
 
   const sendMessageText = useCallback(
     async (text: string, isRetry = false) => {
@@ -166,18 +151,9 @@ function ChatContent() {
               href="/"
               className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-white hover:bg-white/5"
             >
-              <Sparkles className="h-4 w-4 text-emerald-400" />
+              <AriaLogo className="h-4 w-4 text-white" />
               Aria
             </Link>
-            <button
-              type="button"
-              onClick={handleNewChat}
-              title="New chat"
-              aria-label="New chat"
-              className="rounded-lg p-2 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
-            >
-              <SquarePen className="h-4 w-4" />
-            </button>
           </div>
 
           <div className="mt-5">
@@ -222,9 +198,9 @@ function ChatContent() {
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* ChatGPT Top Header */}
         <header className="flex h-14 shrink-0 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-base font-semibold text-zinc-200 hover:bg-white/5">
-            <span>Aria 4o</span>
-            <ChevronDown className="h-4 w-4 text-zinc-400" />
+          <div className="flex items-center gap-2 text-base font-semibold text-zinc-200">
+            <MessageSquare className="h-4 w-4 text-emerald-400 md:hidden" />
+            <span>Aria Assistant</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -279,22 +255,10 @@ function ChatContent() {
                 </button>
               </div>
             ) : messages.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-6">
+              <div className="flex flex-1 items-center justify-center">
                 <h1 className="text-2xl font-semibold text-white sm:text-3xl">
                   What can I help with?
                 </h1>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {SUGGESTION_CHIPS.map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => sendMessageText(chip)}
-                      className="rounded-full border border-white/10 bg-[#2f2f2f]/60 px-4 py-2 text-xs text-zinc-300 transition-colors hover:bg-[#2f2f2f] hover:text-white"
-                    >
-                      {chip}
-                    </button>
-                  ))}
-                </div>
               </div>
             ) : (
               <div className="space-y-6 pb-4">
@@ -312,8 +276,8 @@ function ChatContent() {
 
                   return (
                     <div key={msg.id} className="flex items-start gap-4">
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#212121] text-emerald-400">
-                        <Sparkles className="h-4 w-4" />
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#212121] text-white">
+                        <AriaLogo className="h-4 w-4" />
                       </span>
                       <div className="min-w-0 flex-1 space-y-1.5 text-[15px] leading-relaxed text-zinc-100">
                         <p className="whitespace-pre-wrap">{msg.content}</p>
@@ -344,8 +308,8 @@ function ChatContent() {
 
                 {sending && (
                   <div className="flex items-start gap-4">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#212121] text-emerald-400">
-                      <Sparkles className="h-4 w-4" />
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#212121] text-white">
+                      <AriaLogo className="h-4 w-4" />
                     </span>
                     <div
                       className="flex items-center gap-1.5 pt-2.5"
