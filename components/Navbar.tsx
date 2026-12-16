@@ -19,6 +19,10 @@ export function Navbar() {
   const { isAuthenticated, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  if (pathname === "/chat") {
+    return null;
+  }
+
   const navLinks = [
     { href: "/", label: "Home", show: true, icon: null },
     {

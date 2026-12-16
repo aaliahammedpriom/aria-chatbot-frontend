@@ -5,13 +5,17 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowUp,
+  ChevronDown,
   LayoutDashboard,
   Loader2,
-  MessageSquare,
+  LogOut,
   RefreshCw,
   Sparkles,
+  SquarePen,
+  User,
 } from "lucide-react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { useAuth } from "@/context/AuthContext";
 import { chatService } from "@/lib/api/chatService";
 import { extractApiErrorMessage } from "@/lib/axios.config";
 import { ChatMessage } from "@/lib/types/api";
@@ -19,6 +23,7 @@ import { ChatMessage } from "@/lib/types/api";
 const CHAT_CACHE_KEY = "az_chatbot_messages_cache";
 
 function ChatContent() {
+  const { logout } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -68,6 +73,13 @@ function ChatContent() {
   useEffect(() => {
     fetchHistory();
   }, [fetchHistory]);
+
+  const handleNewChat = () => {
+    setMessages([]);
+    setSendError(null);
+    setFailedMessage(null);
+    inputRef.current?.focus();
+  };
 
   const sendMessageText = useCallback(
     async (text: string, isRetry = false) => {
@@ -127,76 +139,114 @@ function ChatContent() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] bg-[#212121]">
-      {/* ChatGPT-style Left Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-white/10 bg-[#171717] p-3 md:flex">
-        <div className="space-y-1">
-          <div className="flex items-center justify-between rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-white">
-            <span className="flex items-center gap-2">
-              <MessageSquare className="h-4 w-4 text-emerald-400" />
-              Aria Assistant
-            </span>
+    <div className="flex h-screen bg-[#212121] text-zinc-100">
+      {/* ChatGPT Left Sidebar */}
+      <aside className="hidden w-[260px] shrink-0 flex-col justify-between bg-[#171717] p-3 md:flex">
+        <div>
+          <div className="flex items-center justify-between">
+            <Link
+              href="/"
+              className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-white hover:bg-white/5"
+            >
+              <Sparkles className="h-4 w-4 text-emerald-400" />
+              Aria
+            </Link>
+            <button
+              type="button"
+              onClick={handleNewChat}
+              title="New chat"
+              aria-label="New chat"
+              className="rounded-lg p-2 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <SquarePen className="h-4 w-4" />
+            </button>
           </div>
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-zinc-400 transition-colors hover:bg-white/5 hover:text-zinc-100"
-          >
-            <LayoutDashboard className="h-4 w-4" />
-            Dashboard
-          </Link>
+
+          <div className="mt-5">
+            <p className="px-2.5 text-[11px] font-medium text-zinc-500">
+              Today
+            </p>
+            <button
+              type="button"
+              onClick={fetchHistory}
+              className="mt-1.5 flex w-full items-center justify-between rounded-lg bg-[#212121] px-3 py-2 text-left text-sm text-zinc-100"
+            >
+              <span className="truncate">Aria Assistant</span>
+              <RefreshCw
+                className={`h-3.5 w-3.5 shrink-0 text-zinc-400 ${
+                  loadingHistory ? "animate-spin" : ""
+                }`}
+              />
+            </button>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={fetchHistory}
-          disabled={loadingHistory}
-          aria-label="Refresh chat history"
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/5 disabled:opacity-50"
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${loadingHistory ? "animate-spin" : ""}`}
-          />
-          Refresh History
-        </button>
+        <div className="space-y-1 border-t border-white/10 pt-3">
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <LayoutDashboard className="h-4 w-4 text-zinc-400" />
+            Dashboard
+          </Link>
+          <button
+            type="button"
+            onClick={logout}
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <LogOut className="h-4 w-4 text-zinc-400" />
+            Log out
+          </button>
+        </div>
       </aside>
 
       {/* Main Chat Column */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Mobile Sub-header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 md:hidden">
-          <div className="flex items-center gap-2 text-sm font-medium text-white">
-            <Sparkles className="h-4 w-4 text-emerald-400" />
-            Aria Assistant
+        {/* ChatGPT Top Header */}
+        <header className="flex h-14 shrink-0 items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-base font-semibold text-zinc-200 hover:bg-white/5">
+            <span>Aria 4o</span>
+            <ChevronDown className="h-4 w-4 text-zinc-400" />
           </div>
-          <button
-            type="button"
-            onClick={fetchHistory}
-            disabled={loadingHistory}
-            aria-label="Refresh chat history"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-zinc-300 hover:bg-white/5 disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-3 w-3 ${loadingHistory ? "animate-spin" : ""}`}
-            />
-            Refresh
-          </button>
-        </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/dashboard"
+              className="rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10 md:hidden"
+            >
+              Dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={logout}
+              className="rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10 md:hidden"
+            >
+              Log out
+            </button>
+            <span
+              title="Candidate"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white"
+            >
+              <User className="h-4 w-4" />
+            </span>
+          </div>
+        </header>
 
         {/* Messages Stream */}
         <div
           aria-live="polite"
-          className="flex-1 overflow-y-auto px-4 py-6 sm:px-6"
+          className="flex-1 overflow-y-auto px-4 py-4 sm:px-6"
         >
-          <div className="mx-auto max-w-3xl space-y-6">
+          <div className="mx-auto flex h-full max-w-3xl flex-col">
             {loadingHistory ? (
-              <div className="flex min-h-[40vh] items-center justify-center">
+              <div className="flex flex-1 items-center justify-center">
                 <div className="flex items-center gap-2.5 text-sm text-zinc-400">
                   <Loader2 className="h-5 w-5 animate-spin text-emerald-400" />
                   Loading conversation...
                 </div>
               </div>
             ) : historyError && messages.length === 0 ? (
-              <div className="flex min-h-[40vh] flex-col items-center justify-center text-center">
+              <div className="flex flex-1 flex-col items-center justify-center text-center">
                 <AlertCircle className="h-8 w-8 text-red-400" />
                 <p className="mt-2 text-sm font-medium text-zinc-200">
                   {historyError}
@@ -210,14 +260,20 @@ function ChatContent() {
                   Retry
                 </button>
               </div>
+            ) : messages.length === 0 ? (
+              <div className="flex flex-1 items-center justify-center">
+                <h1 className="text-2xl font-semibold text-white sm:text-3xl">
+                  What can I help with?
+                </h1>
+              </div>
             ) : (
-              <>
+              <div className="space-y-6 pb-4">
                 {messages.map((msg) => {
                   const isUser = msg.role === "user";
                   if (isUser) {
                     return (
                       <div key={msg.id} className="flex justify-end">
-                        <div className="max-w-[85%] rounded-3xl bg-[#2f2f2f] px-5 py-3 text-sm leading-relaxed text-zinc-100 sm:max-w-[75%]">
+                        <div className="max-w-[85%] rounded-3xl bg-[#2f2f2f] px-5 py-3 text-[15px] leading-relaxed text-zinc-100 sm:max-w-[75%]">
                           <p className="whitespace-pre-wrap">{msg.content}</p>
                         </div>
                       </div>
@@ -226,10 +282,10 @@ function ChatContent() {
 
                   return (
                     <div key={msg.id} className="flex items-start gap-4">
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#212121] text-emerald-400">
                         <Sparkles className="h-4 w-4" />
                       </span>
-                      <div className="min-w-0 flex-1 space-y-1 text-sm leading-relaxed text-zinc-100">
+                      <div className="min-w-0 flex-1 space-y-1 text-[15px] leading-relaxed text-zinc-100">
                         <p className="whitespace-pre-wrap">{msg.content}</p>
                         <time
                           dateTime={msg.timestamp}
@@ -247,7 +303,7 @@ function ChatContent() {
 
                 {sending && (
                   <div className="flex items-start gap-4">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#212121] text-emerald-400">
                       <Sparkles className="h-4 w-4" />
                     </span>
                     <div
@@ -284,16 +340,16 @@ function ChatContent() {
                 )}
 
                 <div ref={messagesEndRef} />
-              </>
+              </div>
             )}
           </div>
         </div>
 
-        {/* Floating ChatGPT-style Input Bar */}
+        {/* ChatGPT Bottom Prompt Box */}
         <div className="px-4 pb-5 pt-2 sm:px-6">
           <form
             onSubmit={handleSubmit}
-            className="mx-auto flex max-w-3xl items-center gap-2 rounded-3xl border border-white/10 bg-[#2f2f2f] px-4 py-2 shadow-lg focus-within:border-white/25"
+            className="mx-auto flex max-w-3xl items-center gap-2 rounded-3xl bg-[#303030] px-4 py-2.5 shadow-lg"
           >
             <label htmlFor="chat-input" className="sr-only">
               Message Aria
@@ -304,21 +360,21 @@ function ChatContent() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Message Aria..."
+              placeholder="Message Aria"
               disabled={sending || loadingHistory}
-              className="flex-1 bg-transparent py-2 text-sm text-white placeholder:text-zinc-400 focus:outline-none disabled:opacity-50"
+              className="flex-1 bg-transparent py-1.5 text-[15px] text-white placeholder:text-zinc-400 focus:outline-none disabled:opacity-50"
             />
             <button
               type="submit"
               disabled={sending || loadingHistory || !input.trim()}
               aria-label="Send message"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-zinc-900 transition-colors hover:bg-zinc-200 disabled:cursor-not-allowed disabled:bg-zinc-600 disabled:text-zinc-400"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-zinc-900 transition-colors hover:bg-zinc-200 disabled:cursor-not-allowed disabled:bg-zinc-600 disabled:text-zinc-400"
             >
               <ArrowUp className="h-4 w-4" />
             </button>
           </form>
           <p className="mt-2 text-center text-[11px] text-zinc-500">
-            Aria can make mistakes. Replies take 1–3 seconds.
+            Aria can make mistakes. Check important info.
           </p>
         </div>
       </div>
