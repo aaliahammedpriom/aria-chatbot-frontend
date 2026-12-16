@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, Bot, Loader2, RefreshCw, User } from "lucide-react";
+import { AlertCircle, Bot, Loader2, RefreshCw, Send, User } from "lucide-react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { chatService } from "@/lib/api/chatService";
 import { extractApiErrorMessage } from "@/lib/axios.config";
@@ -13,9 +13,11 @@ function ChatContent() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -54,6 +56,55 @@ function ChatContent() {
   useEffect(() => {
     fetchHistory();
   }, [fetchHistory]);
+
+  const sendMessageText = useCallback(
+    async (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed || sending) return;
+
+      const userMsg: ChatMessage = {
+        id: `user-${Date.now()}`,
+        role: "user",
+        content: trimmed,
+        timestamp: new Date().toISOString(),
+      };
+      setMessages((prev) => {
+        const updated = [...prev, userMsg];
+        if (typeof window !== "undefined") {
+          window.localStorage.setItem(CHAT_CACHE_KEY, JSON.stringify(updated));
+        }
+        return updated;
+      });
+      setInput("");
+      setSending(true);
+
+      try {
+        const res = await chatService.sendMessage({ message: trimmed });
+        const botMsg: ChatMessage = {
+          id: `bot-${Date.now()}`,
+          role: "bot",
+          content: res.reply,
+          timestamp: new Date().toISOString(),
+        };
+        setMessages((prev) => {
+          const updated = [...prev, botMsg];
+          if (typeof window !== "undefined") {
+            window.localStorage.setItem(CHAT_CACHE_KEY, JSON.stringify(updated));
+          }
+          return updated;
+        });
+      } finally {
+        setSending(false);
+        inputRef.current?.focus();
+      }
+    },
+    [sending]
+  );
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    sendMessageText(input);
+  };
 
   return (
     <div className="mx-auto flex h-[calc(100vh-4rem)] max-w-4xl flex-col px-4 py-4 sm:px-6 sm:py-6">
@@ -181,6 +232,35 @@ function ChatContent() {
             </>
           )}
         </div>
+
+        {/* Input Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="flex items-center gap-2.5 border-t border-slate-200 bg-white p-3.5 sm:p-4"
+        >
+          <label htmlFor="chat-input" className="sr-only">
+            Type your message
+          </label>
+          <input
+            ref={inputRef}
+            id="chat-input"
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Type your message..."
+            disabled={sending || loadingHistory}
+            className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-50"
+          />
+          <button
+            type="submit"
+            disabled={sending || loadingHistory || !input.trim()}
+            aria-label="Send message"
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Send className="h-4 w-4" />
+            <span className="hidden sm:inline">Send</span>
+          </button>
+        </form>
       </div>
     </div>
   );
